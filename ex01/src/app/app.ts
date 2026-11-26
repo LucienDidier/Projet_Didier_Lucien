@@ -1,6 +1,9 @@
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { Store } from '@ngxs/store';
+import { Logout } from './auth/auth.actions';
 import { AuthService } from './auth/auth.service';
+import { AuthState } from './auth/auth.state';
 
 @Component({
   imports: [RouterLink, RouterOutlet],
@@ -10,10 +13,16 @@ import { AuthService } from './auth/auth.service';
 })
 export class App {
   protected readonly auth = inject(AuthService);
+  private readonly store = inject(Store);
+  protected readonly isAuthenticated = this.store.selectSignal(
+    AuthState.isAuthenticated,
+  );
+  protected readonly username = this.store.selectSignal(AuthState.username);
   private readonly router = inject(Router);
 
   protected logout(): void {
     this.auth.logout();
+    this.store.dispatch(new Logout());
     void this.router.navigateByUrl('/connexion');
   }
 }

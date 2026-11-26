@@ -6,6 +6,8 @@ import {
 	Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Store } from '@ngxs/store';
+import { Login } from './auth.actions';
 import { AuthService } from './auth.service';
 
 @Component({
@@ -16,6 +18,7 @@ import { AuthService } from './auth.service';
 })
 export class SignIn {
 	private readonly auth = inject(AuthService);
+	private readonly store = inject(Store);
 	private readonly route = inject(ActivatedRoute);
 	private readonly router = inject(Router);
 
@@ -42,8 +45,15 @@ export class SignIn {
 		this.isSubmitting = true;
 		this.errorMessage = '';
 		this.auth.login(this.form.getRawValue()).subscribe({
-			next: ({ token }) => {
+			next: ({ token, user }) => {
 				this.auth.setToken(token);
+				this.store.dispatch(
+					new Login({
+						email: user.email,
+						nom: user.name,
+						id: user.id,
+					}),
+				);
 				this.isSubmitting = false;
 				void this.router.navigateByUrl(this.returnUrl);
 			},

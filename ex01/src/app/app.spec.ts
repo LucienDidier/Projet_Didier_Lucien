@@ -1,7 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { provideStore } from '@ngxs/store';
 import { App } from './app';
 import { appRoutes } from './app.routes';
+import { AuthState } from './auth/auth.state';
 import { AuthService } from './auth/auth.service';
 
 describe('App', () => {
@@ -10,6 +12,7 @@ describe('App', () => {
       imports: [App],
       providers: [
         provideRouter(appRoutes),
+        provideStore([AuthState]),
         {
           provide: AuthService,
           useValue: { isAuthenticated: () => false, logout: vi.fn() },

@@ -1,7 +1,8 @@
 <header class="site-header">
 	<a class="site-title" routerLink="/">Signalements citoyens</a>
 	<nav aria-label="Navigation principale">
-		@if (auth.isAuthenticated()) {
+		@if (isAuthenticated()) {
+			<span>{{ username() }}</span>
 			<a routerLink="/pollutions">Pollutions</a>
 			<button type="button" class="logout-button" (click)="logout()">Déconnexion</button>
 		} @else {
