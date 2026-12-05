@@ -1,0 +1,148 @@
+.favorites-page {
+	min-height: 100vh;
+	box-sizing: border-box;
+	padding: 48px 20px;
+	color: #c9ddff;
+	background:
+		radial-gradient(ellipse at 13% 14%, rgb(38 77 127 / 34%), transparent 34%),
+		radial-gradient(ellipse at 88% 87%, rgb(26 54 91 / 48%), transparent 36%),
+		#091321;
+	font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+}
+
+.favorites-panel {
+	width: min(100%, 900px);
+	box-sizing: border-box;
+	margin: 0 auto;
+	padding: 36px 40px 40px;
+	border: 1px solid #223957;
+	border-radius: 8px;
+	background: rgb(15 29 47 / 96%);
+	box-shadow: 0 20px 60px rgb(0 0 0 / 28%);
+}
+
+.eyebrow {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	color: #8bbaff;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.eyebrow-mark {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: #5b9dff;
+}
+
+.heading-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	margin: 18px 0 28px;
+}
+
+h1,
+h2 {
+	margin: 0 0 8px;
+	font-family: Georgia, "Times New Roman", serif;
+	font-weight: 500;
+}
+
+h1 {
+	font-size: 38px;
+}
+
+h2 {
+	font-size: 20px;
+}
+
+.intro,
+.empty-state,
+.favorite-item p {
+	margin: 0;
+	color: #8faed8;
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.favorite-list {
+	display: grid;
+	gap: 10px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.favorite-item {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 18px;
+	padding: 16px;
+	border: 1px solid #294365;
+	border-radius: 4px;
+	background: #0a1728;
+}
+
+.favorite-item > div {
+	min-width: 0;
+}
+
+.favorite-item .description {
+	margin-top: 8px;
+	color: #c9ddff;
+}
+
+button {
+	min-height: 38px;
+	flex: 0 0 auto;
+	padding: 0 12px;
+	border: 1px solid #294365;
+	border-radius: 4px;
+	background: #132640;
+	color: #c9ddff;
+	cursor: pointer;
+	font: inherit;
+	font-size: 12px;
+}
+
+.danger {
+	border-color: #754052;
+	background: #3a1d2b;
+	color: #ffc3ce;
+}
+
+button:hover {
+	filter: brightness(1.2);
+}
+
+button:focus-visible {
+	outline: 3px solid rgb(91 157 255 / 40%);
+	outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+	.favorites-page {
+		padding: 24px 14px;
+	}
+
+	.favorites-panel {
+		padding: 30px 22px 28px;
+	}
+
+	h1 {
+		font-size: 32px;
+	}
+
+	.heading-row,
+	.favorite-item {
+		align-items: flex-start;
+		flex-direction: column;
+	}
+}

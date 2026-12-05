@@ -5,8 +5,11 @@ import {
 	ReactiveFormsModule,
 	Validators,
 } from '@angular/forms';
+import { Store } from '@ngxs/store';
 import { PollutionType, POLLUTION_TYPES, isPollutionType } from '../pollution-type';
 import { PollutionRecap, PollutionReport } from '../pollution-recap/pollution-recap';
+import { ToggleFavorite } from '../core/states/favorites/favorites.actions';
+import { FavoritesState } from '../core/states/favorites/favorites.state';
 import { ErrorField } from '../shared/error-field/error-field';
 import {
 	containsLetter,
@@ -23,6 +26,7 @@ import { Pollution, PollutionService } from './pollution.service';
 const POLLUTION_DECLARATION_LIMITS = {
 	title: { minLength: 5, maxLength: 120 },
 	description: { minLength: 20, maxLength: 2000 },
+	dangerLevel: { minimum: 0 },
 	location: { minLength: 3, maxLength: 200 },
 	photoUrl: { maxLength: 2048 },
 	latitude: { minimum: -90, maximum: 90 },
@@ -51,6 +55,11 @@ const DECLARATION_ERROR_MESSAGES = {
 		blank: 'La description ne peut pas contenir uniquement des espaces.',
 		minlength: `La description doit contenir au moins ${POLLUTION_DECLARATION_LIMITS.description.minLength} caractères.`,
 		maxlength: `La description ne peut pas dépasser ${POLLUTION_DECLARATION_LIMITS.description.maxLength.toLocaleString('fr-FR')} caractères.`,
+	},
+	dangerLevel: {
+		required: 'Le niveau de dangerosité est requis.',
+		invalidNumber: 'Le niveau de dangerosité doit être un nombre valide.',
+		min: 'Le niveau de dangerosité doit être supérieur ou égal à 0.',
 	},
 	location: {
 		required: 'Le lieu est requis.',
@@ -83,6 +92,7 @@ type DeclarationForm = FormGroup<{
 	type: FormControl<PollutionType | ''>;
 	description: FormControl<string>;
 	observedAt: FormControl<string>;
+	dangerLevel: FormControl<number | null>;
 	location: FormControl<string>;
 	latitude: FormControl<number | null>;
 	longitude: FormControl<number | null>;
@@ -98,6 +108,8 @@ type DeclarationForm = FormGroup<{
 export class PollutionDeclaration implements OnInit {
 	private readonly pollutionService = inject(PollutionService);
 	private readonly changeDetectorRef = inject(ChangeDetectorRef);
+	private readonly store = inject(Store);
+	protected readonly favoriteIds = this.store.selectSignal(FavoritesState.favoriteIds);
 
 	protected readonly today = localDateString(new Date());
 
@@ -138,6 +150,11 @@ export class PollutionDeclaration implements OnInit {
 				Validators.maxLength(POLLUTION_DECLARATION_LIMITS.description.maxLength),
 			],
 		}),
+		dangerLevel: new FormControl<number | null>(null, [
+			Validators.required,
+			finiteNumber,
+			Validators.min(POLLUTION_DECLARATION_LIMITS.dangerLevel.minimum),
+		]),
 		observedAt: new FormControl('', {
 			nonNullable: true,
 			validators: [Validators.required, validDateNotInFuture],
@@ -237,6 +254,7 @@ export class PollutionDeclaration implements OnInit {
 		const pollutionType = value.type;
 		const latitude = value.latitude;
 		const longitude = value.longitude;
+		const dangerLevel = value.dangerLevel;
 		if (!isPollutionType(pollutionType)) {
 			this.form.controls.type.setErrors({ invalidType: true });
 			this.form.markAllAsTouched();
@@ -252,6 +270,15 @@ export class PollutionDeclaration implements OnInit {
 			this.form.markAllAsTouched();
 			return;
 		}
+		if (
+			typeof dangerLevel !== 'number' ||
+			!Number.isFinite(dangerLevel) ||
+			dangerLevel < POLLUTION_DECLARATION_LIMITS.dangerLevel.minimum
+		) {
+			this.form.controls.dangerLevel.setErrors({ invalidNumber: true });
+			this.form.markAllAsTouched();
+			return;
+		}
 
 		this.isSubmitting = true;
 		value.title = value.title.trim();
@@ -260,6 +287,7 @@ export class PollutionDeclaration implements OnInit {
 		const report: PollutionReport = {
 			...value,
 			type: pollutionType,
+			dangerLevel,
 			latitude,
 			longitude,
 		};
@@ -319,6 +347,7 @@ export class PollutionDeclaration implements OnInit {
 			type: pollution.type,
 			description: pollution.description,
 			observedAt: pollution.observedAt,
+			dangerLevel: pollution.dangerLevel,
 			location: pollution.location,
 			latitude: pollution.latitude,
 			longitude: pollution.longitude,
@@ -336,6 +365,14 @@ export class PollutionDeclaration implements OnInit {
 
 	protected closeDetails(): void {
 		this.selectedPollution = null;
+	}
+
+	protected isFavorite(pollution: Pollution): boolean {
+		return this.favoriteIds().some((id) => String(id) === String(pollution.id));
+	}
+
+	protected toggleFavorite(pollution: Pollution): void {
+		this.store.dispatch(new ToggleFavorite(pollution));
 	}
 
 	protected delete(pollution: Pollution): void {

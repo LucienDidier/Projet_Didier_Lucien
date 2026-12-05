@@ -1,7 +1,9 @@
 import { TestBed } from '@angular/core/testing';
+import { provideStore } from '@ngxs/store';
 import { of } from 'rxjs';
 import { PollutionDeclaration } from './pollution-declaration';
 import { Pollution, PollutionService } from './pollution.service';
+import { FavoritesState } from '../core/states/favorites/favorites.state';
 
 describe('PollutionDeclaration', () => {
 	const pollutionService = {
@@ -16,7 +18,10 @@ describe('PollutionDeclaration', () => {
 		pollutionService.getAll.mockClear();
 		await TestBed.configureTestingModule({
 			imports: [PollutionDeclaration],
-			providers: [{ provide: PollutionService, useValue: pollutionService }],
+			providers: [
+				provideStore([FavoritesState]),
+				{ provide: PollutionService, useValue: pollutionService },
+			],
 		}).compileComponents();
 	});
 
@@ -75,6 +80,7 @@ describe('PollutionDeclaration', () => {
 					type: 'Plastique',
 					description: 'Des déchets sont visibles au bord de la rivière.',
 					observedAt: '2026-06-12',
+					dangerLevel: 15,
 					location: 'Paris',
 					latitude: 48.85,
 					longitude: 2.35,
@@ -86,6 +92,7 @@ describe('PollutionDeclaration', () => {
 					type: 'Air',
 					description: 'Une fumée épaisse est visible près de la route.',
 					observedAt: '2026-06-13',
+					dangerLevel: 75,
 					location: 'Lyon',
 					latitude: 45.76,
 					longitude: 4.83,
