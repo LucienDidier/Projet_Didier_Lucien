@@ -27,6 +27,20 @@ nav a {
 	color: inherit;
 }
 
+.favorite-count {
+	display: inline-grid;
+	min-width: 1.4rem;
+	height: 1.4rem;
+	place-items: center;
+	margin-left: 0.25rem;
+	padding: 0 0.2rem;
+	border-radius: 999px;
+	background: #286bd0;
+	color: white;
+	font-size: 0.75rem;
+	font-weight: 700;
+}
+
 .logout-button {
 	padding: 0.5rem 0.75rem;
 	border: 1px solid currentColor;

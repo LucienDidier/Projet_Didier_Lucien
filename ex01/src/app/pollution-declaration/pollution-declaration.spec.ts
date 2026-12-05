@@ -1,7 +1,9 @@
 import { TestBed } from '@angular/core/testing';
+import { provideStore } from '@ngxs/store';
 import { of } from 'rxjs';
 import { PollutionDeclaration } from './pollution-declaration';
 import { Pollution, PollutionService } from './pollution.service';
+import { FavoritesState } from '../core/states/favorites/favorites.state';
 
 describe('PollutionDeclaration', () => {
 	const pollutionService = {
@@ -16,7 +18,10 @@ describe('PollutionDeclaration', () => {
 		pollutionService.getAll.mockClear();
 		await TestBed.configureTestingModule({
 			imports: [PollutionDeclaration],
-			providers: [{ provide: PollutionService, useValue: pollutionService }],
+			providers: [
+				provideStore([FavoritesState]),
+				{ provide: PollutionService, useValue: pollutionService },
+			],
 		}).compileComponents();
 	});
 

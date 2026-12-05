@@ -184,6 +184,14 @@
 							<p>{{ pollution.type }} · {{ pollution.location }} · {{ pollution.observedAt }}</p>
 						</div>
 						<div class="item-actions">
+							<button
+								class="secondary"
+								type="button"
+								[attr.aria-pressed]="isFavorite(pollution)"
+								(click)="toggleFavorite(pollution)"
+							>
+								{{ isFavorite(pollution) ? 'Retirer des favoris ★' : 'Ajouter aux favoris ☆' }}
+							</button>
 							<button class="secondary" type="button" (click)="showDetails(pollution)">Détail</button>
 							<button
 								class="secondary"
@@ -212,6 +220,14 @@
 		@if (selectedPollution) {
 			<div class="detail-wrap">
 				<app-pollution-recap [report]="selectedPollution" />
+				<button
+					class="secondary"
+					type="button"
+					[attr.aria-pressed]="isFavorite(selectedPollution)"
+					(click)="toggleFavorite(selectedPollution)"
+				>
+					{{ isFavorite(selectedPollution) ? 'Retirer des favoris ★' : 'Ajouter aux favoris ☆' }}
+				</button>
 				<button class="secondary close-detail" type="button" (click)="closeDetails()">
 					Fermer le détail
 				</button>

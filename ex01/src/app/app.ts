@@ -4,6 +4,7 @@ import { Store } from '@ngxs/store';
 import { Logout } from './auth/auth.actions';
 import { AuthService } from './auth/auth.service';
 import { AuthState } from './auth/auth.state';
+import { FavoritesState } from './core/states/favorites/favorites.state';
 
 @Component({
   imports: [RouterLink, RouterOutlet],
@@ -18,6 +19,7 @@ export class App {
     AuthState.isAuthenticated,
   );
   protected readonly username = this.store.selectSignal(AuthState.username);
+  protected readonly favoriteCount = this.store.selectSignal(FavoritesState.countFavorites);
   private readonly router = inject(Router);
 
   protected logout(): void {

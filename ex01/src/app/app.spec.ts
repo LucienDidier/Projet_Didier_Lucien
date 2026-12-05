@@ -5,6 +5,7 @@ import { App } from './app';
 import { appRoutes } from './app.routes';
 import { AuthState } from './auth/auth.state';
 import { AuthService } from './auth/auth.service';
+import { FavoritesState } from './core/states/favorites/favorites.state';
 
 describe('App', () => {
   beforeEach(async () => {
@@ -12,7 +13,7 @@ describe('App', () => {
       imports: [App],
       providers: [
         provideRouter(appRoutes),
-        provideStore([AuthState]),
+        provideStore([AuthState, FavoritesState]),
         {
           provide: AuthService,
           useValue: { isAuthenticated: () => false, logout: vi.fn() },

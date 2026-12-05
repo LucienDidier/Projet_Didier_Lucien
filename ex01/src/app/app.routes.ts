@@ -19,5 +19,10 @@ export const appRoutes: Routes = [
 				(module) => module.PollutionDeclaration,
 			),
 	},
+	{
+		path: 'favoris',
+		canActivate: [authGuard],
+		loadComponent: () => import('./favorites/favorites').then((module) => module.Favorites),
+	},
 	{ path: '**', redirectTo: 'pollutions' },
 ];

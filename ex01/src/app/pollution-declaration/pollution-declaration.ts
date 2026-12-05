@@ -5,8 +5,11 @@ import {
 	ReactiveFormsModule,
 	Validators,
 } from '@angular/forms';
+import { Store } from '@ngxs/store';
 import { PollutionType, POLLUTION_TYPES, isPollutionType } from '../pollution-type';
 import { PollutionRecap, PollutionReport } from '../pollution-recap/pollution-recap';
+import { ToggleFavorite } from '../core/states/favorites/favorites.actions';
+import { FavoritesState } from '../core/states/favorites/favorites.state';
 import { ErrorField } from '../shared/error-field/error-field';
 import {
 	containsLetter,
@@ -105,6 +108,8 @@ type DeclarationForm = FormGroup<{
 export class PollutionDeclaration implements OnInit {
 	private readonly pollutionService = inject(PollutionService);
 	private readonly changeDetectorRef = inject(ChangeDetectorRef);
+	private readonly store = inject(Store);
+	protected readonly favoriteIds = this.store.selectSignal(FavoritesState.favoriteIds);
 
 	protected readonly today = localDateString(new Date());
 
@@ -360,6 +365,14 @@ export class PollutionDeclaration implements OnInit {
 
 	protected closeDetails(): void {
 		this.selectedPollution = null;
+	}
+
+	protected isFavorite(pollution: Pollution): boolean {
+		return this.favoriteIds().some((id) => String(id) === String(pollution.id));
+	}
+
+	protected toggleFavorite(pollution: Pollution): void {
+		this.store.dispatch(new ToggleFavorite(pollution));
 	}
 
 	protected delete(pollution: Pollution): void {
